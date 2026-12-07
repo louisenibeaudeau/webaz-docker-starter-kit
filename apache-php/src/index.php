@@ -24,6 +24,14 @@ Flight::route('/test-db', function () {
     Flight::json($results);
 });
 
+Flight::route('/ligne_droite', function() {
+    Flight::render('ligne_droite');
+});
+
+Flight::route('/page2', function() {
+    Flight::render('page2');
+});
+
 Flight::start();
 
 ?>

@@ -1,4 +1,4 @@
-# Docker Starter Kityyyygygygy
+# Docker Starter Kit
 
 Construit un environnement Docker avec Apache+PHP+Flight, Postgres/PostGIS, pgAdmin, GeoServer.
 

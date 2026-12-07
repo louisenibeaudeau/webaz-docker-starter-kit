@@ -1,0 +1,14 @@
+html {
+        text-align: center;
+        background: rgb(185, 225, 251);
+        margin: 0px;
+    }
+
+div {
+        text-align: center;
+    }
+
+p {
+    font-family: cursive;
+    font-size: 40px;
+}
