@@ -7,7 +7,7 @@
     <title>Accueil du jeu</title>
 </head>
 <body>
-    <p>Jeu de Ruben et Louise caca</p>
+    <p>Jeu de Ruben et Louise </p>
     <form method="post" action="/views/page2.php">
       <div>
         <label>Username : <input type="text" name="user"></label>
