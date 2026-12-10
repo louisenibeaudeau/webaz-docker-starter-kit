@@ -3,18 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Librairie OpenLayers -->
-    <link rel="stylesheet" href="https://unpkg.com/ol/ol.css">
-    <script src="https://unpkg.com/ol/dist/ol.js"></script>
-    <script src='https://unpkg.com/@turf/turf@6/turf.min.js'></script>
+    <link rel="stylesheet" href="assets/CSS/style_accueil.css">
     <title>Ligne droite</title>
-    <style>
-        #map{
-            height:500px;
-        }
-    </style>
+    
 </head>
 <body>
+    <p> 
+        bonjour
+    </p>
     
     // icone sur Paris
     let marker_paris = new ol.layer.Vector({

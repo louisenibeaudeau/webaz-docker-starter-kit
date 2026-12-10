@@ -1,14 +1,37 @@
 html {
-        text-align: center;
-        background: rgb(185, 225, 251);
-        margin: 0px;
-    }
+    text-align: center;
+    background: rgb(185, 225, 251);
+    margin: 0px;
+}
 
 div {
-        text-align: center;
-    }
-
-p {
+    text-align: center;
     font-family: cursive;
     font-size: 40px;
 }
+
+p {
+    text-align: center;
+    font-family: cursive;
+    font-size: 100px;
+}
+
+button {
+    color : hsl(0, 0%, 0%);
+    padding : 0.1em 0.5em;
+    background-color : #115ec2;
+    border-radius : 6px;
+    font-family: cursive;
+    font-size: 50px;
+}
+
+input {
+    color : hsl(0, 0%, 0%);
+    padding : 0.1em 0.5em;
+    background-color : #94b9e9;
+    border-radius : 6px;
+    font-family: cursive;
+    font-size: 30px;
+    margin: 50px;
+}
+

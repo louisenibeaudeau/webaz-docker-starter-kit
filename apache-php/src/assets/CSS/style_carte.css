@@ -1,0 +1,26 @@
+.conteneur {
+    display: flex;
+    gap: 15px;
+    align-items: stretch;
+}
+#map {
+    height: 700px;
+    width: 1100px;
+}
+.cases {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 250px;
+    height: 700px;
+}
+.case {
+    flex: 1;                 /* chaque case prend la même hauteur */
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+    background: #f5f5f5;
+    box-sizing: border-box;
+    overflow: auto;
+}
+
