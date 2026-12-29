@@ -51,49 +51,49 @@ CREATE TABLE score (
 INSERT INTO objet
   (id, nom, type, geom, min_zoom, depart, final, icone_url, code, indice, id_bloque, id_libere, reponse)
 VALUES
--- 1. Clé de sol (récupérable, départ) : Nakano, "ville de naissance de Joe hisaichi"
+-- 1. Clé de sol (Nakano, ville de naissance de Joe Hisaishi)
 (1, 'Clé de sol ', 'recuperable',
- ST_SetSRID(ST_MakePoint(138.3673, 36.7499), 4326), 2, TRUE, FALSE,
- 'img/cle_de_sol.png', NULL, NULL, NULL, NULL, NULL),
+ ST_SetSRID(ST_MakePoint(138.3673, 36.7499), 4326), 6, TRUE, FALSE,
+ 'assets/image/cle_de_sol.png', NULL, NULL, NULL, NULL, NULL),
 
--- 2. Métronome (objet code, départ) : Lyon, ville de naissance de Jean-Michel Jarre (1948)
+-- 2. Métronome (Lyon, ville de naissance de Jean-Michel Jarre)
 (2, 'Métronome', 'code',
- ST_SetSRID(ST_MakePoint(4.8357, 45.7640), 4326), 2, TRUE, FALSE,
- 'img/metronome.png', '1948', NULL, NULL, NULL, NULL),
+ ST_SetSRID(ST_MakePoint(4.8357, 45.7640), 4326), 6, TRUE, FALSE,
+ 'assets/image/metronome.png', '1948', NULL, NULL, NULL, NULL),
 
--- 3. Synthétiseur Moog (bloqué par code, départ) : saisir le code du métronome (2), libère les percussions (4)
+-- 3. Synthétiseur Moog (bloqué par le code du métronome, ne libère plus rien)
 (3, 'Synthétiseur ', 'bloque_code',
- ST_SetSRID(ST_MakePoint(-82.5515, 35.5951), 4326), 2, TRUE, FALSE,
- 'img/synthe.png', NULL,
- 'Ce synthétiseur attend l''année de naissance du père d''Oxygène. Le métronome la connaît.', 2, 4, NULL),
+ ST_SetSRID(ST_MakePoint(-82.5515, 35.5951), 4326), 6, TRUE, FALSE,
+ 'assets/image/synthe.png', NULL,
+ 'Ce synthétiseur attend l''année de naissance du père d''Oxygène. Le métronome la connaît.', 2, NULL, NULL),
 
--- 4. Percussions (récupérable, caché) : désert des Touaregs, Hoggar (près de Tamanrasset)
+-- 4. Percussions (Hoggar)
 (4, 'Percussions ', 'recuperable',
- ST_SetSRID(ST_MakePoint(5.5228, 22.7850), 4326), 4, FALSE, FALSE,
- 'img/percussions.png', NULL, NULL, NULL, NULL, NULL),
+ ST_SetSRID(ST_MakePoint(5.5228, 22.7850), 4326), 6, FALSE, FALSE,
+ 'assets/image/percussions.png', NULL, NULL, NULL, NULL, NULL),
 
--- 5. Valise de la guitare (bloquée par objet, départ) : nécessite la clé de sol (1), libère la guitare (6)
+-- 5. Valise de la guitare (bloquée par la clé de sol, libère la guitare)
 (5, 'Valise de la guitare', 'bloque_objet',
- ST_SetSRID(ST_MakePoint(-3.5986, 37.1773), 4326), 3, TRUE, FALSE,
- 'img/valise_guitare.png', NULL,
+ ST_SetSRID(ST_MakePoint(-3.5986, 37.1773), 4326), 6, TRUE, FALSE,
+ 'assets/image/valise_guitare.png', NULL,
  'Cette valise ne s''ouvre qu''avec le symbole qui ouvre toute partition.', 1, 6, NULL),
 
--- 6. Guitare (récupérable, cachée) : Grenade, ville de lutherie
+-- 6. Guitare (Grenade)
 (6, 'Guitare ', 'recuperable',
  ST_SetSRID(ST_MakePoint(-3.5990, 37.1778), 4326), 6, FALSE, FALSE,
- 'img/guitare.png', NULL, NULL, NULL, NULL, NULL),
+ 'assets/image/guitare.png', NULL, NULL, NULL, NULL, NULL),
 
--- 7. Piano mystère (bloqué par énigme, départ) : réponse "hellfest", libère le piano (8)
+-- 7. Piano caché (Clisson / Hellfest), réponse "hellfest", libère le piano
 (7, 'Piano caché', 'bloque_code',
- ST_SetSRID(ST_MakePoint(-1.2789, 47.0869), 4326), 3, TRUE, FALSE,
- 'img/piano_cache.png', NULL,
+ ST_SetSRID(ST_MakePoint(-1.2789, 47.0869), 4326), 6, TRUE, FALSE,
+ 'assets/image/piano_cache.png', NULL,
  'Un festival de musique ou bien un T-shirt ?', NULL, 8, 'hellfest'),
 
--- 8. Piano (récupérable, caché, OBJET FINAL) : Florence
+-- 8. Piano (Florence, OBJET FINAL)
 (8, 'Piano', 'recuperable',
  ST_SetSRID(ST_MakePoint(11.2462, 43.7792), 4326), 8, FALSE, TRUE,
- 'img/piano.png', NULL, NULL, NULL, NULL, NULL);
-
+ 'assets/image/piano.png', NULL, NULL, NULL, NULL, NULL);
+ 
 -- Remet la séquence à jour après les INSERT avec ids explicites
 SELECT setval('objet_id_seq', (SELECT MAX(id) FROM objet));
 

@@ -1,26 +1,37 @@
-.conteneur {
+.page {
     display: flex;
     gap: 15px;
     align-items: stretch;
 }
-#map {
-    height: 700px;
-    width: 1100px;
-}
-.cases {
+
+.tableau {
     display: flex;
     flex-direction: column;
     gap: 10px;
     width: 250px;
     height: 700px;
 }
+
 .case {
     flex: 1;                 /* chaque case prend la même hauteur */
-    border: 1px solid #ccc;
+    border: 1px solid #01cec0;
     border-radius: 8px;
     padding: 10px;
     background: #f5f5f5;
     box-sizing: border-box;
     overflow: auto;
+}
+
+#map {
+    height: 700px;
+    width: 1100px;
+}
+
+html {
+    background: no-repeat center/auto url("/assets/image/fond.png");
+}
+
+p {
+    color: rgb(69, 74, 236)
 }
 
