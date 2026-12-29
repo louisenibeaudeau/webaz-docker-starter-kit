@@ -39,7 +39,9 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - geoserver_data:/opt/geoserver/data_dir
+      - ./geoserver/data_dir:/opt/geoserver/data_dir
+    depends_on:
+      - db
 
   gdal:
     image: ghcr.io/osgeo/gdal:alpine-small-latest
