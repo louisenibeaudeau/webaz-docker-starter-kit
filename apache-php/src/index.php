@@ -117,9 +117,6 @@ Flight::route('GET /page2', function () {
     Flight::render('page2', ['user' => 'Anonyme']);
 });
 
-Flight::route('GET /ligne_droite', function () {
-    Flight::render('ligne_droite');
-});
 
 // ---------------------------------------------------------------------
 // API du jeu
