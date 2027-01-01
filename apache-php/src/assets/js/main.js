@@ -1,21 +1,3 @@
-// Humanitarian OSM
-// const hot = new ol.layer.Tile({
-//   source: new ol.source.XYZ({
-//     url: 'https://{a-c}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
-//     maxZoom: 20,
-//     attributions: '© contributeurs OpenStreetMap, style HOT, hébergé par OSM France',
-//   }),
-// });
-// const map = new ol.Map({
-//   target: 'map',
-//   layers: [hot],
-//   view: new ol.View({
-//     center: ol.proj.fromLonLat([2.3508, 46.4]), // [longitude, latitude]
-//     zoom: 0,
-//     minZoom: 1,
-//   }),
-// });
-
 const pseudo = window.PSEUDO || sessionStorage.getItem('pseudo') || 'Anonyme';
 const debut = Date.now();
 
@@ -42,12 +24,45 @@ function styleObjet(feature, resolution) {
   const zoom = view.getZoomForResolution(resolution);
   return zoom < feature.get('obj').min_zoom ? null : feature.get('style');
 }
+const chaleur = new ol.layer.Tile({
+  source: new ol.source.TileWMS({
+    url: 'http://localhost:8080/geoserver/wms',
+    params: { LAYERS: 'escape:objet' },
+  }),
+  visible: false,
+});
 
 const map = new ol.Map({
-  target: 'map',
-  layers: [hot, new ol.layer.Vector({ source, style: styleObjet })],
+  layers: [hot, chaleur, new ol.layer.Vector({ source, style: styleObjet })],
   view,
 });
+
+// ---------- Application Vue : le panneau sous la carte ----------
+const app = Vue.createApp({
+  data() {
+    return {
+      titre: 'Étape …',
+      indice: 'Chargement…',
+      notes: [],        // codes découverts
+      triche: false,    // case à cocher
+      nbCases: 0,       // nombre de cases de l'inventaire
+      inventaire: [],   // objets ramassés
+    };
+  },
+  // la page est prête : on peut placer la carte dans #map
+  mounted() {
+    map.setTarget('map');
+  },
+  // un seul bloc methods, avec les deux fonctions
+  methods: {
+    glisser(e, objet) {
+      e.dataTransfer.setData('text/plain', objet.id);
+    },
+    afficherTriche() {
+      chaleur.setVisible(this.triche);
+    },
+  },
+}).mount('#app');
 
 function ajouterObjet(o) {
   if (source.getFeatureById(o.id)) return;   // déjà sur la carte
@@ -65,18 +80,15 @@ function ajouterObjet(o) {
   source.addFeature(f);
 }
 
-// ---------- Étapes et panneau d'indices ----------
-const elEtape = document.getElementById('etape');
-const elIndice = document.getElementById('indice');
-const elNotes = document.getElementById('notes');
 
 let etape = null;   // étape en cours : { n, total, indice, fin, objets }
 
 async function chargerEtape(n) {
   const r = await fetch(`/api/etapes/${n}`);
   etape = await r.json();
-  elEtape.textContent = `Étape ${etape.n} / ${etape.total}`;
-  elIndice.textContent = etape.indice;
+  app.titre = `Étape ${etape.n} / ${etape.total}`;
+  app.indice = etape.indice;
+  app.nbCases = etape.cases;
   etape.objets.forEach(ajouterObjet);
 }
 
@@ -84,36 +96,22 @@ async function chargerEtape(n) {
 // Si c'est celle qui termine l'étape en cours, on passe à la suivante.
 function evenement(nom) {
   if (etape && etape.fin === nom && etape.n < etape.total) {
-    chargerEtape(etape.n + 1);
+    return chargerEtape(etape.n + 1);
   }
 }
 
-// Petite note ajoutée dans le panneau (ex : le code du métronome)
 function ajouterNote(texte) {
-  const d = document.createElement('div');
-  d.textContent = '📝 ' + texte;
-  elNotes.appendChild(d);
+  app.notes.push(texte);
 }
 
 chargerEtape(1);
 
-// ---------- Inventaire ----------
-function itemInventaire(o) {
-  const img = document.createElement('img');
-  img.src = o.icone_url;
-  img.title = o.nom;
-  img.className = 'objet';
-  img.draggable = true;
-  img.style.maxWidth = '100%';
-  img.style.maxHeight = '100%';
-  img.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', o.id));
-  return img;
-}
 
-function ramasser(feature, caseEl) {
+function ramasser(feature) {
   const o = feature.get('obj');
   source.removeFeature(feature);
-  caseEl.appendChild(itemInventaire(o));
+  app.inventaire.push(o);
+  jouerSon(o.id);
   evenement(`ramasse:${o.id}`);
   if (o.final) fin();
 }
@@ -134,11 +132,50 @@ translate.on('translateend', e => {
   const pixel = map.getPixelFromCoordinate(e.coordinate);
   const r = map.getTargetElement().getBoundingClientRect();
   const el = document.elementFromPoint(r.left + pixel[0], r.top + pixel[1]);
-  const c = el && el.closest('.case');
+  const c = el && el.closest('.tableau');
 
-  if (c && !c.firstChild) ramasser(f, c);
+  if (c) ramasser(f);
   else f.getGeometry().setCoordinates(f.get('origine'));   // retour à sa place
 });
+
+// ---------- Musique ----------
+// id de l'objet -> fichier son
+const SONS = {
+  3: 'synthe.wav',
+  6: 'guitar.wav',
+  4: 'percussion.wav',
+  8: 'piano.wav',
+};
+const audio = new AudioContext();
+const volumes = {};   // un réglage de volume par instrument
+
+async function chargerMusique() {
+  const pistes = [];
+  for (const id in SONS) {
+    // volume à 0 : l'instrument joue, mais on ne l'entend pas encore
+    volumes[id] = audio.createGain();
+    volumes[id].gain.value = 0;
+    volumes[id].connect(audio.destination);
+  }
+  for (const id in SONS) {
+    const r = await fetch('/assets/musique/' + SONS[id]);
+    const piste = audio.createBufferSource();
+    piste.buffer = await audio.decodeAudioData(await r.arrayBuffer());
+    piste.loop = true;
+    piste.connect(volumes[id]);
+    pistes.push(piste);
+  }
+  // les 4 instruments démarrent exactement en même temps
+  const depart = audio.currentTime + 0.1;
+  pistes.forEach(piste => piste.start(depart));
+}
+chargerMusique();
+
+// L'instrument est trouvé : on monte son volume
+function jouerSon(id) {
+  audio.resume();   // le navigateur bloque le son tant que le joueur n'a pas cliqué
+  if (volumes[id]) volumes[id].gain.value = 1;
+}
 
 // ---------- Inventaire -> carte (objet qui ouvre un 'bloque_objet') ----------
 const mapEl = document.getElementById('map');
@@ -169,7 +206,7 @@ map.on('singleclick', async e => {
 
   } else if (o.type === 'bloque_code') {
     const saisie = prompt(o.indice);
-    evenement(`clic:${o.id}`);             // le joueur a trouvé cet objet
+    await evenement(`clic:${o.id}`);             // le joueur a trouvé cet objet
     if (saisie === null) return;
     debloquer(f, o.id_bloque ? { code: saisie } : { reponse: saisie });
   }
@@ -186,6 +223,7 @@ async function debloquer(feature, body) {
   if (!data.ok) { alert('Ça ne marche pas...'); return; }
 
   source.removeFeature(feature);
+  jouerSon(o.id);
 
   if (data.libere) {
     ajouterObjet(data.libere);
@@ -209,7 +247,10 @@ async function fin() {
     body: JSON.stringify({ pseudo, duree_s: duree }),
   });
   const { score } = await r.json();
-  elEtape.textContent = 'Terminé !';
-  elIndice.textContent = `🎉 Bravo ${pseudo} ! Score : ${score} (${duree} s)`;
-  alert(`Bravo ${pseudo} ! Score : ${score} (${duree} s)`);
+  app.titre = 'Terminé !';
+  app.indice = `🎉 Bravo ${pseudo} ! Score : ${score} (${duree} s)`;
+  // on laisse 8 secondes pour entendre les 4 instruments ensemble, puis on change de page
+  setTimeout(() => {
+    window.location = '/fin?pseudo=' + encodeURIComponent(pseudo) + '&score=' + score + '&duree=' + duree;
+  }, 8000);
 }

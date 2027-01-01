@@ -1,0 +1,54 @@
+html {
+    text-align: center;
+    margin: 0px;
+    background: no-repeat center/auto url("/assets/image/fond.png");
+    text-align: center;
+    font-family: cursive;
+    font-size: 40px;
+}
+
+button {
+    color : hsl(0, 0%, 0%);
+    padding : 0.1em 0.5em;
+    background-color : #115ec2;
+    border-radius : 6px;
+    font-family: cursive;
+    font-size: 50px;
+}
+
+/* boutons "Hall of fame" et "Retour à l'accueil" */
+.lien {
+    font-size: 2.5vh;
+    margin: 1vh;
+}
+
+/* ---------- Tableau du Hall of fame ---------- */
+table {
+    margin: 1vh auto;
+    width: 60%;
+    font-size: 2.3vh;
+    background-color: white;
+    border-collapse: collapse;      /* une seule ligne entre deux cases */
+}
+
+th, td {
+    border: 2px solid #00346b;
+    padding: 0.8vh 2vh;
+}
+
+th {
+    background-color: #00346b;
+    color: white;
+}
+
+/* une ligne sur deux en bleu clair */
+tr:nth-child(even) {
+    background-color: #dff2fd;
+}
+
+/* le premier du classement (la ligne 1 est l'en-tête) */
+tr:nth-child(2) {
+    font-weight: bold;
+    background-color: #8fd4f7;
+}
+

@@ -1,37 +1,134 @@
+
+/* ---------- Page ---------- */
 html {
     text-align: center;
-    margin: 0px;
-    background: no-repeat center/auto url("/assets/image/fond.png");
+    background: no-repeat center/cover url("/assets/image/fond.png");
 }
 
-div {
-    text-align: center;
+/* la page fait exactement la hauteur de la fenêtre, contenu centré */
+body {
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     font-family: cursive;
-    font-size: 40px;
+    font-size: 3vh;
 }
 
 p {
-    text-align: center;
-    font-family: cursive;
-    font-size: 100px;
+    font-family: "Titan One", cursive;
+    font-size: 8vh;
+    margin: 2vh;
+}
+
+h2 {
+    font-size: 3vh;
+    margin: 1vh;
+}
+
+.auteurs {
+    font-size: 2.5vh;
+}
+
+/* ---------- Formulaire et boutons ---------- */
+input {
+    color: hsl(0, 0%, 0%);
+    padding: 0.1em 0.5em;
+    background-color: #94b9e9;
+    border-radius: 6px;
+    font-family: "Titan One", cursive;
+    font-size: 3vh;
+    margin: 1vh;
 }
 
 button {
-    color : hsl(0, 0%, 0%);
-    padding : 0.1em 0.5em;
-    background-color : #115ec2;
-    border-radius : 6px;
+    color: hsl(0, 0%, 0%);
+    padding: 0.1em 0.5em;
+    background-color: #115ec2;
+    border-radius: 6px;
     font-family: cursive;
-    font-size: 50px;
+    font-size: 4vh;
 }
 
-input {
-    color : hsl(0, 0%, 0%);
-    padding : 0.1em 0.5em;
-    background-color : #94b9e9;
-    border-radius : 6px;
-    font-family: cursive;
-    font-size: 30px;
-    margin: 50px;
+/* boutons "Hall of fame" et "Retour à l'accueil" */
+.lien {
+    font-size: 2.5vh;
+    margin: 1vh;
 }
 
+/* ---------- Tableau du Hall of fame ---------- */
+table {
+    margin: 1vh auto;
+    width: 60%;
+    font-size: 2.3vh;
+    background-color: white;
+    border-collapse: collapse;      /* une seule ligne entre deux cases */
+}
+
+th, td {
+    border: 2px solid #00346b;
+    padding: 0.8vh 2vh;
+}
+
+th {
+    background-color: #00346b;
+    color: white;
+}
+
+/* une ligne sur deux en bleu clair */
+tr:nth-child(even) {
+    background-color: #dff2fd;
+}
+
+/* le premier du classement (la ligne 1 est l'en-tête) */
+tr:nth-child(2) {
+    font-weight: bold;
+    background-color: #8fd4f7;
+}
+
+/* ---------- Titre en forme de globe ---------- */
+.titre {
+    font-family: "Titan One", cursive;
+    font-weight: normal;
+    font-size: 10vh;           /* change seulement cette valeur pour agrandir ou réduire */
+    line-height: 1;
+    margin: 2vh 0;
+    color: #01a0ef;
+    /* l'ombre bleue : plusieurs copies décalées un peu plus à chaque fois */
+    text-shadow: -0.01em -0.02em #00346b, -0.02em -0.04em #00346b,
+                 -0.03em -0.06em #00346b, -0.04em -0.08em #00346b;
+}
+
+/* une ligne = un mot */
+.titre div {
+    font-family: "Titan One", cursive;
+    font-size: 1em;
+}
+.titre .milieu { font-size: 1.15em; }
+.titre .bas { font-size: 1.12em; }
+
+/* une lettre : inline-block est obligatoire pour que transform fonctionne */
+.titre span {
+    display: inline-block;
+}
+
+/* AROUND : les lettres partent du bas, celles du milieu sont les plus hautes */
+.haut span { transform-origin: bottom; }
+.haut span:nth-child(1) { transform: translateY(0.1em) skewY(-26deg) scaleY(0.9); }
+.haut span:nth-child(2) { transform: translateY(0.02em) skewY(-15deg) scaleY(1.15); }
+.haut span:nth-child(3) { transform: skewY(-5deg) scaleY(1.3); }
+.haut span:nth-child(4) { transform: skewY(5deg) scaleY(1.3); }
+.haut span:nth-child(5) { transform: translateY(0.02em) skewY(15deg) scaleY(1.15); }
+.haut span:nth-child(6) { transform: translateY(0.1em) skewY(26deg) scaleY(0.9); }
+
+/* THE */
+.milieu span { transform: scaleY(1.1); }
+
+/* WORLD : l'inverse d'AROUND, les lettres partent du haut */
+.bas span { transform-origin: top; }
+.bas span:nth-child(1) { transform: translateY(-0.1em) skewY(26deg) scaleY(0.85); }
+.bas span:nth-child(2) { transform: skewY(12deg) scaleY(1.1); }
+.bas span:nth-child(3) { transform: scaleY(1.2); }
+.bas span:nth-child(4) { transform: skewY(-12deg) scaleY(1.1); }
+.bas span:nth-child(5) { transform: translateY(-0.1em) skewY(-26deg) scaleY(0.85); }

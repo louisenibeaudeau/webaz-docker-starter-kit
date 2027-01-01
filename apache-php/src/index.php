@@ -20,7 +20,7 @@ const ETAPES = [
         'fin'    => 'ramasse:1',
     ],
     2 => [
-        'indice' => "Je commence la musique avec LE son des années 80, va dans sa ville de création.",
+        'indice' => "Je commence la musique avec LE son des années 80, allons dans sa ville de création.",
         'objets' => [3],            // Synthétiseur (bloqué)
         'fin'    => 'clic:3',
     ],
@@ -30,12 +30,12 @@ const ETAPES = [
         'fin'    => 'debloque:3',
     ],
     4 => [
-        'indice' => "Maintenant, je veux l'instrument le plus stylé : BAMBOLEOOO !",
+        'indice' => "Maintenant, je veux un instrument à cordes ultra populaire pour ajouter de la mélodie, il doit en avoir dans un pays pleins de toreaux",
         'objets' => [5],            // Valise (Grenade) -> libère la guitare (6)
         'fin'    => 'ramasse:6',
     ],
     5 => [
-        'indice' => "Je veux voler vers le sud entendre mon cœur battre le rythme.",
+        'indice' => "Les pulsations me guident vers le désert, maison des touaregs",
         'objets' => [4],            // Percussions (Hoggar)
         'fin'    => 'ramasse:4',
     ],
@@ -103,9 +103,9 @@ function corps(): array {
 // ---------------------------------------------------------------------
 
 Flight::route('GET /', function () {
-    Flight::render('accueil');
+    $res = pg_query(db(), "SELECT pseudo, score, duree_s FROM score ORDER BY score DESC LIMIT 3");
+    Flight::render('accueil', ['scores' => pg_fetch_all($res)]);
 });
-
 // Arrivée depuis le formulaire d'accueil (pseudo en POST)
 Flight::route('POST /page2', function () {
     $user = Flight::request()->data->user ?: 'Anonyme';
@@ -115,6 +115,11 @@ Flight::route('POST /page2', function () {
 // Accès direct à la page (sans passer par le formulaire)
 Flight::route('GET /page2', function () {
     Flight::render('page2', ['user' => 'Anonyme']);
+});
+
+Flight::route('GET /hall_of_fame', function () {
+    $res = pg_query(db(), "SELECT pseudo, score, duree_s FROM score ORDER BY score DESC LIMIT 10");
+    Flight::render('hall_of_fame', ['scores' => pg_fetch_all($res)]);
 });
 
 
@@ -133,8 +138,10 @@ Flight::route('GET /api/etapes/@n', function ($n) {
     $ids = '{' . implode(',', $e['objets']) . '}';
     $res = pg_query_params(db(),
         "SELECT " . COLS . " FROM objet WHERE id = ANY($1::int[]) ORDER BY id", [$ids]);
+    $res2 = pg_query(db(), "SELECT COUNT(*) FROM objet WHERE type = 'recuperable'");
 
     Flight::json([
+        'cases'  => (int)pg_fetch_result($res2, 0, 0),
         'n'      => $n,
         'total'  => count(ETAPES),
         'indice' => $e['indice'],
@@ -195,7 +202,7 @@ Flight::route('POST /api/objets/@id/debloquer', function ($id) {
 Flight::route('POST /api/scores', function () {
     $b = corps();
     $duree  = max(0, (int)($b['duree_s'] ?? 0));
-    $score  = max(100, 1000 - $duree);               // formule à adapter
+    $score  = max(0, 3600 - $duree);   // une heure de points, 1 point perdu par seconde       
     $pseudo = mb_substr(trim((string)($b['pseudo'] ?? 'Anonyme')), 0, 50);
 
     pg_query_params(db(),
@@ -209,6 +216,14 @@ Flight::route('POST /api/scores', function () {
 Flight::route('GET /api/scores', function () {
     $res = pg_query(db(), "SELECT pseudo, score, duree_s FROM score ORDER BY score DESC LIMIT 10");
     Flight::json(pg_fetch_all($res) ?: []);
+});
+
+Flight::route('GET /fin', function () {
+    Flight::render('fin', [
+        'pseudo' => $_GET['pseudo'] ?? 'Anonyme',
+        'score'  => (int)($_GET['score'] ?? 0),
+        'duree'  => (int)($_GET['duree'] ?? 0),
+    ]);
 });
 
 Flight::start();
