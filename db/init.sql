@@ -12,21 +12,20 @@ CREATE TABLE objet (
                   CHECK (type IN ('recuperable', 'code', 'bloque_objet', 'bloque_code')),
     -- Position géographique (WGS84 : longitude, latitude)
     geom          geometry(Point, 4326) NOT NULL,
-    min_zoom      INTEGER NOT NULL DEFAULT 2,       -- zoom minimum de visibilité
-    depart        BOOLEAN NOT NULL DEFAULT FALSE,   -- chargé au démarrage du jeu ?
-    final         BOOLEAN NOT NULL DEFAULT FALSE,   -- objet qui termine le jeu ?
-    -- Icône (classe Icone du modèle)
+    min_zoom      INTEGER NOT NULL DEFAULT 2,       
+    depart        BOOLEAN NOT NULL DEFAULT FALSE,   
+    final         BOOLEAN NOT NULL DEFAULT FALSE,   
+    -- Icône 
     icone_url     VARCHAR(255) NOT NULL,
-    icone_taille  INTEGER[2]   NOT NULL DEFAULT '{40,40}',  -- {largeur, hauteur}
-    icone_ancre   INTEGER[2]   NOT NULL DEFAULT '{20,40}',  -- {x, y}
+    icone_taille  INTEGER[2]   NOT NULL DEFAULT '{40,40}',  
+    icone_ancre   INTEGER[2]   NOT NULL DEFAULT '{20,40}',  
     -- type = 'code' : le code à 4 chiffres affiché
     code          CHAR(4) CHECK (code ~ '^[0-9]{4}$'),
     -- Objets bloqués
-    indice        TEXT,                          -- aide ou énigme affichée au joueur
-    id_bloque     INTEGER REFERENCES objet(id),  -- objet (ou objet code) qui débloque
-    id_libere     INTEGER REFERENCES objet(id),  -- objet libéré une fois débloqué
-    -- type = 'bloque_code' SANS id_bloque : réponse textuelle à une énigme
-    -- (stockée en minuscules et sans espaces ; l'API compare de la même façon)
+    indice        TEXT,                          
+    id_bloque     INTEGER REFERENCES objet(id),  
+    id_libere     INTEGER REFERENCES objet(id), 
+    
     reponse       VARCHAR(100)
 );
 
@@ -54,45 +53,45 @@ VALUES
 -- 1. Clé de sol (Nakano, ville de naissance de Joe Hisaishi)
 (1, 'Clé de sol ', 'recuperable',
  ST_SetSRID(ST_MakePoint(138.3673, 36.7499), 4326), 6, TRUE, FALSE,
- 'apache-php/src/assets/image/cle_de_sol.png', NULL, NULL, NULL, NULL, NULL),
+ 'assets/image/cle_de_sol.png', NULL, NULL, NULL, NULL, NULL),
 
 -- 2. Métronome (Lyon, ville de naissance de Jean-Michel Jarre)
 (2, 'Métronome', 'code',
  ST_SetSRID(ST_MakePoint(4.8357, 45.7640), 4326), 6, TRUE, FALSE,
- 'apache-php/src/assets/image/metronome.png', '1948', NULL, NULL, NULL, NULL),
+ 'assets/image/metronome.png', '1948', NULL, NULL, NULL, NULL),
 
 -- 3. Synthétiseur Moog (bloqué par le code du métronome, ne libère plus rien)
 (3, 'Synthétiseur ', 'bloque_code',
  ST_SetSRID(ST_MakePoint(-82.5515, 35.5951), 4326), 6, TRUE, FALSE,
- 'apache-php/src/assets/image/synthe.png', NULL,
+ 'assets/image/synthe.png', NULL,
  'Ce synthétiseur attend l''année de naissance du père d''Oxygène. Le métronome la connaît.', 2, NULL, NULL),
 
 -- 4. Percussions (Hoggar)
 (4, 'Percussions ', 'recuperable',
  ST_SetSRID(ST_MakePoint(5.5228, 22.7850), 4326), 6, FALSE, FALSE,
- 'apache-php/src/assets/image/percussions.png', NULL, NULL, NULL, NULL, NULL),
+ 'assets/image/percussions.png', NULL, NULL, NULL, NULL, NULL),
 
 -- 5. Valise de la guitare (bloquée par la clé de sol, libère la guitare)
 (5, 'Valise de la guitare', 'bloque_objet',
  ST_SetSRID(ST_MakePoint(-3.5986, 37.1773), 4326), 6, TRUE, FALSE,
- 'apache-php/src/assets/image/valise_guitare.png', NULL,
+ 'assets/image/valise_guitare.png', NULL,
  'Cette valise ne s''ouvre qu''avec le symbole qui ouvre toute partition.', 1, 6, NULL),
 
 -- 6. Guitare (Grenade)
 (6, 'Guitare ', 'recuperable',
  ST_SetSRID(ST_MakePoint(-3.5990, 37.1778), 4326), 6, FALSE, FALSE,
- 'apache-php/src/assets/image/guitare.png', NULL, NULL, NULL, NULL, NULL),
+ 'assets/image/guitare.png', NULL, NULL, NULL, NULL, NULL),
 
 -- 7. Piano caché (Clisson / Hellfest), réponse "hellfest", libère le piano
 (7, 'Piano caché', 'bloque_code',
  ST_SetSRID(ST_MakePoint(-1.2789, 47.0869), 4326), 6, TRUE, FALSE,
- 'apache-php/src/assets/image/piano_cache.png', NULL,
+ 'assets/image/piano_cache.png', NULL,
  'Un festival de musique ou bien un T-shirt ?', NULL, 8, 'hellfest'),
 
 -- 8. Piano (Florence, OBJET FINAL)
 (8, 'Piano', 'recuperable',
  ST_SetSRID(ST_MakePoint(11.2462, 43.7792), 4326), 8, FALSE, TRUE,
- 'apache-php/src/assets/image/piano.png', NULL, NULL, NULL, NULL, NULL);
+ 'assets/image/piano.png', NULL, NULL, NULL, NULL, NULL);
  
 -- Remet la séquence à jour après les INSERT avec ids explicites
 SELECT setval('objet_id_seq', (SELECT MAX(id) FROM objet));
